@@ -1,38 +1,19 @@
-name: Update the news
+name: Forward to the new address
 on:
-  schedule:
-    - cron: '7,22,37,52 * * * *' # every 15 minutes; GitHub may run it a little late
   push:
     branches: [main]
-  workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      # Earlier days live in the cache, so past news stays available between runs.
-      - uses: actions/cache@v4
-        with:
-          path: data
-          key: news-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: news-
-      - run: node build.js
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          path: site
+      - uses: actions/deploy-pages@v4
